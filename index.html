@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capi Brava ensina inglês</title>
+<meta name="claude:search" content="Jogo infantil para aprender inglês com a Capi Brava, uma capivara rabugenta e engraçada. A criança escolhe um tema (animais, cores, números, comidas, corpo, natureza), vê e ouve as palavras em inglês e depois joga um desafio de escolher a figura certa para ganhar estrelas. A capivara fala em voz alta e, onde o microfone está disponível, responde a comandos de voz da criança. Visual de desenho animado, à beira do rio, com botões grandes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* Layout: uma coluna de até 520px; a capivara e o balão ficam sempre no alto, o jogo embaixo. Mundo único (beira do rio), sem tema escuro, por escolha. */
+:root{
+  --rio:#1f8a70;        /* verde do rio, fundo */
+  --rio-fundo:#14604e;  /* verde escuro, sombras e texto sobre claro */
+  --areia:#fff6dc;      /* cartões e balão */
+  --manga:#ff9f1c;      /* destaque e botões principais */
+  --pelo:#a8703a;       /* capivara */
+  --tinta:#2b1d0e;      /* texto */
+  --certo:#2fbf71;
+  --errado:#e5484d;
+  --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --corpo:"Nunito","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--rio);color:var(--tinta);font-family:var(--corpo);font-weight:600;
+  background-image:radial-gradient(circle at 15% 10%,#2aa587 0 18%,transparent 19%),radial-gradient(circle at 90% 85%,#187a62 0 22%,transparent 23%)}
+#app{max-width:520px;margin:0 auto;min-height:100%;padding:16px;display:flex;flex-direction:column;gap:14px}
+h1,h2,.btn,.word{font-family:var(--display)}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+
+/* topo: capivara + balão */
+.topo{display:flex;align-items:flex-end;gap:10px}
+.capi{width:128px;flex:none}
+.capi svg{width:100%;display:block;overflow:visible}
+.balao{position:relative;flex:1;min-width:0;background:var(--areia);border-radius:22px;padding:12px 16px;font-size:1.05rem;line-height:1.3;
+  box-shadow:0 5px 0 var(--rio-fundo);margin-bottom:26px}
+.balao::before{content:"";position:absolute;left:-12px;bottom:14px;border:10px solid transparent;border-right-color:var(--areia);border-left:0}
+.balao b{font-family:var(--display);font-weight:800}
+
+/* humores da capivara */
+.sobr{transition:transform .25s;transform-box:fill-box;transform-origin:center}
+.capi .sobr.e{transform:rotate(22deg)} .capi .sobr.d{transform:rotate(-22deg)}
+.capi.ok .sobr.e{transform:rotate(4deg)} .capi.ok .sobr.d{transform:rotate(-4deg)}
+.capi.furia .sobr.e{transform:rotate(34deg)} .capi.furia .sobr.d{transform:rotate(-34deg)}
+.boca-brava,.boca-ok,.fumaca{transition:opacity .2s}
+.boca-ok,.fumaca{opacity:0}
+.capi.ok .boca-ok{opacity:1} .capi.ok .boca-brava{opacity:0}
+.capi.furia .fumaca{opacity:1}
+.capi.furia svg{animation:treme .45s}
+.capi.ok svg{animation:pula .5s}
+@keyframes treme{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px) rotate(-3deg)}40%{transform:translateX(7px) rotate(3deg)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes pula{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}}
+
+/* cartões e botões */
+.painel{background:var(--areia);border-radius:26px;padding:18px;box-shadow:0 6px 0 var(--rio-fundo);display:flex;flex-direction:column;gap:14px}
+h2{margin:0;font-size:1.35rem;font-weight:800;text-wrap:balance}
+.temas{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tema{background:#fff;border-radius:20px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;
+  box-shadow:0 4px 0 #e2d3a4;font-family:var(--display);font-weight:800;font-size:1.15rem}
+.tema:active,.btn:active,.op:active{transform:translateY(3px);box-shadow:none}
+.tema .fig{font-size:2.4rem;line-height:1.1}
+.tema small{font-family:var(--corpo);font-weight:600;font-size:.85rem;color:#7a6a4a}
+.estrelas{letter-spacing:2px;color:var(--manga);font-size:1rem;min-height:1.2em}
+.estrelas i{font-style:normal;color:#d9cba0}
+.btn{background:var(--manga);color:var(--tinta);border-radius:18px;padding:14px 18px;font-weight:800;font-size:1.2rem;box-shadow:0 5px 0 #c9740a;flex:1}
+.btn.sec{background:#fff;box-shadow:0 5px 0 #e2d3a4}
+.linha{display:flex;gap:12px;flex-wrap:wrap}
+.voltar{align-self:flex-start;background:rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:8px 16px;font-weight:800}
+
+.cartao{background:#fff;border-radius:22px;padding:18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;box-shadow:0 4px 0 #e2d3a4}
+.fig-grande{font-size:5.2rem;line-height:1.1;min-height:96px;display:grid;place-items:center;font-family:var(--display);font-weight:800}
+.cor{width:92px;height:92px;border-radius:50%;border:5px solid #fff;box-shadow:0 0 0 3px #e2d3a4}
+.word{font-size:2.5rem;font-weight:800;line-height:1.1;color:var(--rio-fundo)}
+.pt{font-size:1.1rem;color:#7a6a4a}
+.dica{font-size:.9rem;color:#7a6a4a}
+.conta{font-weight:800;color:#7a6a4a;text-align:center}
+
+.ops{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.op{background:#fff;border-radius:20px;min-height:104px;display:grid;place-items:center;font-size:3.4rem;font-family:var(--display);font-weight:800;
+  box-shadow:0 4px 0 #e2d3a4;border:4px solid transparent}
+.op .cor{width:64px;height:64px}
+.op.certa{border-color:var(--certo);background:#e7f9ef}
+.op.errada{border-color:var(--errado);background:#fdecec;opacity:.6}
+.barra{height:12px;background:#e2d3a4;border-radius:999px;overflow:hidden}
+.barra span{display:block;height:100%;background:var(--certo);border-radius:999px;transition:width .3s}
+.resposta{text-align:center;font-family:var(--display);font-weight:800;font-size:1.25rem;min-height:1.6em;color:var(--rio-fundo)}
+.fim-estrelas{font-size:3.2rem;text-align:center;color:var(--manga);letter-spacing:6px}
+.fim-estrelas i{font-style:normal;color:#d9cba0}
+.voltar.mic{background:var(--manga);color:var(--tinta);box-shadow:0 4px 0 #c9740a;font-size:1.05rem;padding:10px 18px}
+.voltar.mic.on{background:var(--errado);color:#fff;box-shadow:0 4px 0 #9c2a2e}
+.ouvi{color:#fff;font-style:italic;text-align:right;min-height:1.3em;margin-top:-8px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topo">
+    <div class="capi" id="capi" aria-hidden="true">
+      <svg viewBox="0 0 200 180">
+        <g class="fumaca" fill="#fff" opacity=".9"><circle cx="36" cy="30" r="9"/><circle cx="24" cy="16" r="6"/><circle cx="166" cy="30" r="9"/><circle cx="178" cy="16" r="6"/></g>
+        <ellipse cx="100" cy="140" rx="82" ry="38" fill="#8f5c2c"/>
+        <ellipse cx="62" cy="170" rx="16" ry="8" fill="#6f4520"/><ellipse cx="138" cy="170" rx="16" ry="8" fill="#6f4520"/>
+        <circle cx="62" cy="40" r="12" fill="#8f5c2c"/><circle cx="138" cy="40" r="12" fill="#8f5c2c"/>
+        <rect x="50" y="34" width="100" height="104" rx="40" fill="#a8703a"/>
+        <rect x="62" y="84" width="76" height="52" rx="24" fill="#c08a52"/>
+        <ellipse cx="88" cy="98" rx="5" ry="3.5" fill="#4a2e14"/><ellipse cx="112" cy="98" rx="5" ry="3.5" fill="#4a2e14"/>
+        <circle cx="78" cy="70" r="6" fill="#2b1d0e"/><circle cx="122" cy="70" r="6" fill="#2b1d0e"/>
+        <circle cx="80" cy="68" r="2" fill="#fff"/><circle cx="124" cy="68" r="2" fill="#fff"/>
+        <rect class="sobr e" x="64" y="54" width="28" height="7" rx="3.5" fill="#4a2e14"/>
+        <rect class="sobr d" x="108" y="54" width="28" height="7" rx="3.5" fill="#4a2e14"/>
+        <path class="boca-brava" d="M86 122 Q100 112 114 122" fill="none" stroke="#4a2e14" stroke-width="4" stroke-linecap="round"/>
+        <path class="boca-ok" d="M86 116 Q100 128 114 116" fill="none" stroke="#4a2e14" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="100" cy="24" r="14" fill="#ff9f1c"/><path d="M100 11 q10 -10 18 -3 q-9 7 -18 3z" fill="#2fbf71"/>
+      </svg>
+    </div>
+    <div class="balao" id="balao" aria-live="polite"></div>
+  </div>
+  <div class="linha" style="justify-content:flex-end;margin-top:-22px">
+    <button class="voltar mic" id="mic" style="align-self:auto" data-mic="1" hidden>Falar com a Capi</button>
+    <button class="voltar" style="align-self:auto" data-repete="1">Ouvir a Capi</button>
+    <button class="voltar" style="align-self:auto" data-som="1">Voz: criança brava</button>
+  </div>
+  <div class="ouvi" id="ouvi" aria-live="polite" hidden></div>
+  <main id="tela"></main>
+</div>
+
+<script>
+const TEMAS = [
+  {id:'animais', nome:'Animais', en:'Animals', fig:'🐶', itens:[
+    ['dog','cachorro','🐶'],['cat','gato','🐱'],['bird','pássaro','🐦'],['fish','peixe','🐟'],
+    ['horse','cavalo','🐴'],['cow','vaca','🐮'],['monkey','macaco','🐵'],['frog','sapo','🐸']]},
+  {id:'cores', nome:'Cores', en:'Colors', fig:'🎨', itens:[
+    ['red','vermelho','#e5484d'],['blue','azul','#2f6fed'],['green','verde','#2fbf71'],['yellow','amarelo','#ffd23f'],
+    ['orange','laranja','#ff9f1c'],['purple','roxo','#8e4ec6'],['pink','rosa','#ff7eb6'],['black','preto','#1b1b1b']]},
+  {id:'numeros', nome:'Números', en:'Numbers', fig:'1️⃣', itens:[
+    ['one','um','1'],['two','dois','2'],['three','três','3'],['four','quatro','4'],
+    ['five','cinco','5'],['six','seis','6'],['seven','sete','7'],['eight','oito','8']]},
+  {id:'comidas', nome:'Comidas', en:'Food', fig:'🍎', itens:[
+    ['apple','maçã','🍎'],['banana','banana','🍌'],['bread','pão','🍞'],['milk','leite','🥛'],
+    ['egg','ovo','🥚'],['cheese','queijo','🧀'],['cake','bolo','🍰'],['water','água','💧']]},
+  {id:'corpo', nome:'Corpo', en:'Body', fig:'✋', itens:[
+    ['eye','olho','👁️'],['ear','orelha','👂'],['nose','nariz','👃'],['mouth','boca','👄'],
+    ['hand','mão','✋'],['foot','pé','🦶'],['tooth','dente','🦷'],['leg','perna','🦵']]},
+  {id:'natureza', nome:'Natureza', en:'Nature', fig:'🌳', itens:[
+    ['sun','sol','☀️'],['moon','lua','🌙'],['star','estrela','⭐'],['tree','árvore','🌳'],
+    ['flower','flor','🌸'],['rain','chuva','🌧️'],['fire','fogo','🔥'],['cloud','nuvem','☁️']]}
+];
+const FALAS = {
+  inicio:['Hunf! Eu sou a <b>Capi Brava</b>. Vou te ensinar inglês. Escolhe um tema logo!','Voltou? Hunf. Então escolhe um tema e não me enrola!','Eu estava tirando meu cochilo no rio... Tá bom, vamos estudar!'],
+  aprender:['Presta atenção! Toca na figura pra ouvir. Eu não repito... tá, eu repito.','Olha, escuta e fala junto comigo. Bem alto!','Hunf. Essa palavra é fácil. Até filhote de capivara sabe.'],
+  desafio:['Agora é o desafio! Qual figura é essa palavra?','Quero ver se você prestou atenção. Hunf!','Vai, escolhe. Eu estou de olho!'],
+  certo:['Hunf... acertou. Não se acostuma!','Tá bom, tá bom, você é esperto.','Grrr... certo de novo?!','Eu NÃO estou sorrindo. Foi você que acertou.','Acertou! Vou fingir que não fiquei feliz.'],
+  errado:['GRRR! Não é essa! Tenta de novo!','Ai, minha paciência de capivara... Tenta outra!','Errou! Mas eu deixo tentar de novo. Só hoje!','Hunf! Quase. Olha direito e tenta outra vez.'],
+  fim3:['O QUÊ?! Três estrelas?! Hunf... parabéns. Eu disse baixinho, não espalha.'],
+  fim2:['Duas estrelas. Nada mal... para um humano.'],
+  fim1:['Uma estrela. Hunf! Treina mais um pouco e volta aqui.']
+};
+const RODADAS = 8;
+const $ = s => document.querySelector(s);
+const sorteia = a => a[Math.floor(Math.random()*a.length)];
+const mistura = a => a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+
+let recordes = {};
+try { recordes = JSON.parse(localStorage.getItem('capi-brava-estrelas') || '{}') || {}; } catch(e) {}
+const guarda = () => { try { localStorage.setItem('capi-brava-estrelas', JSON.stringify(recordes)); } catch(e) {} };
+
+let st = {tela:'inicio', tema:null, i:0, ordem:[], ops:[], erradas:[], acertou:false, pontos:0, primeira:true};
+
+let filaPt = null;
+function balao(html){ $('#balao').innerHTML = html; filaPt = html.replace(/<[^>]+>/g,''); }
+function fala(tipo){ balao(sorteia(FALAS[tipo])); }
+/* voz de desenho: procura uma voz feminina em português do aparelho e deixa bem aguda */
+function vozCapi(){
+  try{ const vs=speechSynthesis.getVoices().filter(v=>/^pt/i.test(v.lang)); if(!vs.length) return null;
+    const br=vs.filter(v=>/br/i.test(v.lang)); const lista=br.length?br:vs;
+    /* primeiro as vozes naturais (as mais realistas do aparelho), depois as femininas conhecidas */
+    return lista.find(v=>/natural|neural|online|premium|enhanced|aprimorad/i.test(v.name) && /francisca|thalita|leticia|let[ií]cia|luciana|fernanda|maria/i.test(v.name))
+      || lista.find(v=>/natural|neural|online|premium|enhanced|aprimorad/i.test(v.name))
+      || lista.find(v=>/francisca|luciana|thalita|leticia|let[ií]cia|maria|fernanda|google/i.test(v.name)) || lista[0];
+  }catch(e){ return null; }
+}
+try{ speechSynthesis.getVoices(); }catch(e){}
+function voz(txt,lang,pitch,rate){ const u=new SpeechSynthesisUtterance(txt); u.lang=lang; u.pitch=pitch; u.rate=rate;
+  if(lang==='pt-BR'){ const v=vozCapi(); if(v) u.voice=v; } return u; }
+function humor(h){ const c=$('#capi'); c.className='capi'; void c.offsetWidth; if(h) c.className='capi '+h; }
+function ouvir(txt){
+  /* primeiro a fala da Capi em português (voz natural do aparelho, sem distorção), depois a palavra em inglês */
+  const pt = (filaPt && vozModo!=='desligada') ? filaPt : null; filaPt = null;
+  if(!pt && !txt) return;
+  /* voz natural: a voz do Claude, quando a página tem; senão cai na voz do aparelho */
+  if(vozModo==='natural' && ttsC){
+    const linhas=[]; if(pt) linhas.push({text:pt,language:'pt-BR',rate:1.1}); if(txt) linhas.push({text:txt,language:'en',rate:.85});
+    try{ speechSynthesis.cancel(); }catch(e){}
+    try{ ttsC.speak(linhas).catch(()=>{}); return; }catch(e){}
+  }
+  try{ const s=window.speechSynthesis; if(!s) return; s.cancel();
+    if(pt) s.speak(vozModo==='crianca' ? voz(pt,'pt-BR',1.45,1.12) : voz(pt,'pt-BR',1.1,1));
+    if(txt) s.speak(voz(txt,'en-US',1,.8));
+  }catch(e){}
+}
+function calaTudo(){ try{ speechSynthesis.cancel(); }catch(e){} try{ ttsC && ttsC.stop(); }catch(e){} }
+
+/* ===== ouvir a criança: ela toca no microfone, fala, e a Capi responde ===== */
+let dic=null, nativo=null, ouvindo=false, ttsC=null, vozModo='crianca';
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9|]+/g,' ').trim();
+const tem = (t,...ps) => ps.some(p => p && (' '+t.replace(/\|/g,' | ')+' ').includes(' '+p+' '));
+function clica(sel){ const b=document.querySelector(sel); if(b && !b.disabled){ b.click(); return true; } return false; }
+function micEstado(on){ ouvindo=on; const m=$('#mic'); m.textContent = on ? 'Ouvindo... pode falar!' : 'Falar com a Capi'; m.classList.toggle('on',on); }
+function responde(html,h,en){ balao(html); humor(h||''); ouvir(en||null); }
+function comando(bruto){
+  const t=norm(bruto); if(!t) return;
+  const T=tema();
+  if(tem(t,'voltar','temas','inicio','outro tema','menu')){ ir('inicio'); if(filaPt) ouvir(null); return; }
+  if(st.tela!=='fim' && tem(t,'repete','repetir','de novo','fala de novo','again')){
+    filaPt=$('#balao').textContent; ouvir(st.tela==='aprender'?T.itens[st.i][0]:st.tela==='desafio'?T.itens[st.ordem[st.i]][0]:null); return; }
+  if(st.tela==='inicio'){
+    const a=TEMAS.find(x=>tem(t,norm(x.nome),norm(x.nome).replace(/s$/,''),norm(x.en)));
+    if(a && clica(`[data-tema="${a.id}"]`)) return;
+  } else if(st.tela==='tema'){
+    if(tem(t,'aprender','estudar','ensina','ensinar') && clica('[data-ir="aprender"]')) return;
+    if(tem(t,'desafio','jogar','jogo','brincar') && clica('[data-ir="desafio"]')) return;
+  } else if(st.tela==='aprender'){
+    const en=T.itens[st.i][0];
+    if(tem(t,en)) return responde(`Hunf! Falou certinho: <b>${en}</b>! Não fica se achando.`,'ok',en);
+    if(tem(t,'proxima','proximo','outra','next','passa') && (clica('[data-passo="1"]') || clica('[data-ir="desafio"]'))) return;
+    if(tem(t,'antes','anterior','back') && clica('[data-passo="-1"]')) return;
+    if(tem(t,'desafio','jogar') && clica('[data-ir="desafio"]')) return;
+  } else if(st.tela==='desafio'){
+    if(st.acertou){ if(tem(t,'proxima','proximo','outra','next','resultado','passa') && clica('[data-seguir]')) return; }
+    else { const k=st.ops.find(k=>tem(t,norm(T.itens[k][1]))); if(k!==undefined && clica(`[data-op="${k}"]`)) return; }
+  } else if(st.tela==='fim'){
+    if(tem(t,'de novo','jogar','again','desafio') && clica('[data-ir="desafio"]')) return;
+  }
+  if(tem(t,'oi','ola','hello','hi','e ai')) return responde('Hunf. Oi! Em inglês se fala <b>hello</b>. Agora anda, escolhe alguma coisa!','ok','hello');
+  if(tem(t,'nome','quem e voce','chama')) return responde('Eu sou a <b>Capi Brava</b>! A capivara mais brava do rio. Hunf!','');
+  if(tem(t,'brava','bravo','zangada','chata')) return responde('EU NÃO SOU BRAVA! ...Tá, sou só um pouquinho.','furia');
+  if(tem(t,'obrigado','obrigada','valeu','thank','thanks')) return responde('De nada. Em inglês: <b>you are welcome</b>. Hunf!','ok','you are welcome');
+  if(tem(t,'tchau','bye','ate logo')) return responde('Tchau! Em inglês: <b>bye bye</b>. Volta logo... quer dizer, tanto faz!','ok','bye bye');
+  responde('Hã?! Não entendi nada! Toca no microfone e fala de novo, mais alto!','furia');
+}
+function ligaMic(){ $('#mic').hidden=false; $('#ouvi').hidden=false; }
+if(window.claude?.use){
+  window.claude.use('tts').then(t=>{ ttsC=t; }).catch(()=>{});
+  window.claude.use('dictation').then(d=>{ if(!d) return; dic=d; ligaMic();
+    d.onPartial(({text})=>{ $('#ouvi').textContent='Ouvi: '+text; });
+    d.onFinal(({text})=>{ $('#ouvi').textContent='Ouvi: '+text; Promise.resolve().then(()=>d.stop()).catch(()=>{}).then(()=>comando(text)); });
+    d.onState(({state})=>micEstado(state==='listening'));
+  }).catch(()=>{});
+} else {
+  /* fora do Claude (arquivo aberto no Chrome): usa o reconhecimento de voz do próprio navegador */
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(SR){ try{ nativo=new SR(); nativo.interimResults=true; nativo.maxAlternatives=3;
+    nativo.onresult=e=>{ const r=e.results[e.results.length-1]; $('#ouvi').textContent='Ouvi: '+r[0].transcript;
+      if(r.isFinal){ const alts=Array.from(r).map(a=>a.transcript).join(' | '); try{ nativo.stop(); }catch(x){} comando(alts); } };
+    nativo.onend=()=>micEstado(false);
+    nativo.onerror=e=>{ micEstado(false); if(/not-allowed|service-not-allowed/.test(e.error)){ $('#mic').hidden=true; } };
+    ligaMic(); }catch(e){ nativo=null; } }
+}
+const tema = () => TEMAS.find(t=>t.id===st.tema);
+function figura(t,item){
+  if(t.id==='cores') return `<span class="cor" style="background:${item[2]}"></span>`;
+  return item[2];
+}
+function estrelas(n){ return '★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>'; }
+
+function desenha(){
+  const el=$('#tela');
+  if(st.tela==='inicio'){
+    el.innerHTML=`<div class="painel"><h2>Escolha um tema</h2><div class="temas">${TEMAS.map(t=>`
+      <button class="tema" data-tema="${t.id}"><span class="fig">${t.fig}</span>${t.nome}<small>${t.en}</small>
+      <span class="estrelas" aria-label="${recordes[t.id]||0} de 3 estrelas">${estrelas(recordes[t.id]||0)}</span></button>`).join('')}</div></div>`;
+  } else if(st.tela==='tema'){
+    const t=tema();
+    el.innerHTML=`<button class="voltar" data-ir="inicio">← Temas</button>
+      <div class="painel"><h2>${t.fig} ${t.nome} <span class="pt">(${t.en})</span></h2>
+      <div class="linha"><button class="btn sec" data-ir="aprender">Aprender</button><button class="btn" data-ir="desafio">Desafio</button></div>
+      <p class="dica" style="margin:0">Primeiro aprenda as ${t.itens.length} palavras. Depois encare o desafio para ganhar estrelas.</p></div>`;
+  } else if(st.tela==='aprender'){
+    const t=tema(), it=t.itens[st.i];
+    el.innerHTML=`<button class="voltar" data-ir="tema">← ${t.nome}</button>
+      <div class="painel">
+        <button class="cartao" data-ouvir="${it[0]}" aria-label="Ouvir ${it[0]}">
+          <span class="fig-grande">${figura(t,it)}</span><span class="word">${it[0]}</span><span class="pt">${it[1]}</span>
+          <span class="dica">Toque para ouvir</span></button>
+        <div class="conta">${st.i+1} de ${t.itens.length}</div>
+        <div class="linha"><button class="btn sec" data-passo="-1" ${st.i===0?'disabled style="opacity:.4"':''}>← Antes</button>
+        ${st.i<t.itens.length-1?'<button class="btn" data-passo="1">Próxima →</button>':'<button class="btn" data-ir="desafio">Ir para o desafio</button>'}</div>
+      </div>`;
+  } else if(st.tela==='desafio'){
+    const t=tema(), it=t.itens[st.ordem[st.i]];
+    el.innerHTML=`<button class="voltar" data-ir="tema">← ${t.nome}</button>
+      <div class="painel">
+        <div class="barra" aria-hidden="true"><span style="width:${(st.i/RODADAS)*100}%"></span></div>
+        <div class="linha" style="align-items:center;justify-content:center">
+          <span class="word">${it[0]}</span>
+          <button class="btn sec" style="flex:none;padding:8px 16px;font-size:1rem" data-ouvir="${it[0]}">Ouvir</button></div>
+        <div class="ops">${st.ops.map(k=>{const o=t.itens[k];
+          const cls = st.acertou && k===st.ordem[st.i] ? ' certa' : st.erradas.includes(k) ? ' errada' : '';
+          return `<button class="op${cls}" data-op="${k}" aria-label="${o[1]}" ${st.acertou||st.erradas.includes(k)?'disabled':''}>${figura(t,o)}</button>`;}).join('')}</div>
+        <div class="resposta">${st.acertou?`${it[0]} = ${it[1]}`:''}</div>
+        ${st.acertou?`<button class="btn" data-seguir="1">${st.i<RODADAS-1?'Próxima →':'Ver resultado'}</button>`:`<div class="conta">Pergunta ${st.i+1} de ${RODADAS}</div>`}
+      </div>`;
+  } else if(st.tela==='fim'){
+    const t=tema(), n=notas();
+    el.innerHTML=`<div class="painel"><h2 style="text-align:center">Você acertou ${st.pontos} de ${RODADAS} de primeira</h2>
+      <div class="fim-estrelas" aria-label="${n} de 3 estrelas">${estrelas(n)}</div>
+      <div class="linha"><button class="btn sec" data-ir="desafio">Jogar de novo</button><button class="btn" data-ir="inicio">Outro tema</button></div></div>`;
+  }
+}
+function notas(){ return st.pontos>=RODADAS?3:st.pontos>=RODADAS-2?2:1; }
+
+function novaPergunta(){
+  const t=tema(), certa=st.ordem[st.i];
+  const outras=mistura(t.itens.map((_,k)=>k).filter(k=>k!==certa)).slice(0,3);
+  st.ops=mistura([certa,...outras]); st.erradas=[]; st.acertou=false; st.primeira=true;
+}
+function ir(tela){
+  if(tela==='inicio'){ st.tela='inicio'; st.tema=null; fala('inicio'); humor(''); }
+  else if(tela==='tema'){ st.tela='tema'; balao(`Tema <b>${tema().nome}</b>. Hunf! Quer aprender ou já quer o desafio?`); humor(''); }
+  else if(tela==='aprender'){ st.tela='aprender'; st.i=0; fala('aprender'); humor(''); }
+  else if(tela==='desafio'){ st.tela='desafio'; st.i=0; st.pontos=0; st.ordem=mistura(tema().itens.map((_,k)=>k)).slice(0,RODADAS); novaPergunta(); fala('desafio'); humor(''); }
+  desenha();
+  if(st.tela==='aprender') ouvir(tema().itens[st.i][0]);
+  if(st.tela==='desafio') ouvir(tema().itens[st.ordem[st.i]][0]);
+}
+
+document.addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  const d=b.dataset;
+  if(d.mic){
+    if(ouvindo){ try{ dic ? dic.stop() : nativo.stop(); }catch(x){} return; }
+    calaTudo(); $('#ouvi').textContent='';
+    if(dic){ dic.start().catch(err=>{ if(err && err.code==='not_granted') $('#mic').hidden=true; }); }
+    else if(nativo){ nativo.lang = st.tela==='aprender' ? 'en-US' : 'pt-BR'; try{ nativo.start(); micEstado(true); }catch(x){} }
+    return; }
+  if(d.som){
+    vozModo = vozModo==='crianca' ? 'natural' : vozModo==='natural' ? 'desligada' : 'crianca';
+    b.textContent = {crianca:'Voz: criança brava', natural:'Voz: natural', desligada:'Voz: desligada'}[vozModo];
+    calaTudo(); if(vozModo!=='desligada'){ filaPt='Hunf! Agora eu falo assim.'; ouvir(null); } return; }
+  if(d.repete){ filaPt=$('#balao').textContent; ouvir(null); return; }
+  if(d.tema){ st.tema=d.tema; ir('tema'); }
+  else if(d.ir){ ir(d.ir); }
+  else if(d.ouvir){ ouvir(d.ouvir); }
+  else if(d.passo){ st.i+=Number(d.passo); if(Math.random()<.4) fala('aprender'); desenha(); ouvir(tema().itens[st.i][0]); }
+  else if(d.op!==undefined){
+    const k=Number(d.op), certa=st.ordem[st.i];
+    if(k===certa){ st.acertou=true; if(st.primeira) st.pontos++; fala('certo'); humor('ok'); ouvir(tema().itens[certa][0]); }
+    else { st.primeira=false; st.erradas.push(k); fala('errado'); humor('furia'); }
+    desenha();
+  }
+  else if(d.seguir){
+    if(st.i<RODADAS-1){ st.i++; novaPergunta(); humor(''); desenha(); ouvir(tema().itens[st.ordem[st.i]][0]); }
+    else { st.tela='fim'; const n=notas(); if(n>(recordes[st.tema]||0)){ recordes[st.tema]=n; guarda(); } fala('fim'+n); humor(n===3?'ok':''); desenha(); }
+  }
+  if(filaPt) ouvir(null);
+});
+
+function comeca(salvo){
+  if(salvo && salvo.tela && (salvo.tela==='inicio' || TEMAS.some(t=>t.id===salvo.tema))) st=Object.assign(st,salvo);
+  if(st.tela==='inicio') fala('inicio');
+  else if(st.tela==='desafio') fala('desafio');
+  else if(st.tela==='fim') fala('fim'+notas());
+  else fala('aprender');
+  filaPt = null; /* sem toque não há som: a primeira fala fica só no balão */
+  desenha();
+}
+window.claude?.hot?.snapshot(()=>st);
+window.claude?.hot?.ready ? window.claude.hot.ready(comeca) : comeca(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>
