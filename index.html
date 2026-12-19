@@ -178,20 +178,23 @@ const SINON = {
   numeros:['numeros','numero','contar','numbers'], comidas:['comidas','comida','frutas','fruta','comer','food','lanche'],
   corpo:['corpo','partes do corpo','body'], natureza:['natureza','nature','ceu','plantas']
 };
+/* xingamentos de desenho animado: sem palavrão e sem nada que diminua a criança ({x} no texto vira um deles) */
+const XINGOS = ['seu pamonha','seu bocó','seu banana','seu cabeça de bagre','seu lesminha','seu batata','seu tartaruga de pijama',
+  'seu filhote de preguiça','seu chuchu','seu jacaré banguela','seu pirralho','seu cabeça de vento','seu pastel de vento','seu bolinho de chuva'];
 const FALAS = {
   inicio:['Hunf! Eu sou a <b>Capi Brava</b>. Vou te ensinar inglês. Escolhe um tema logo!','Voltou? Hunf. Então escolhe um tema e não me enrola!','Eu estava tirando meu cochilo no rio... Tá bom, vamos estudar!'],
   aprender:['Presta atenção! Toca na figura pra ouvir. Eu não repito... tá, eu repito.','Olha, escuta e fala junto comigo. Bem alto!','Hunf. Essa palavra é fácil. Até filhote de capivara sabe.'],
   desafio:['Agora é o desafio! Qual figura é essa palavra?','Quero ver se você prestou atenção. Hunf!','Vai, escolhe. Eu estou de olho!'],
-  certo:['Hunf... acertou. Não se acostuma!','Tá bom, tá bom, você é esperto.','Grrr... certo de novo?!','Eu NÃO estou sorrindo. Foi você que acertou.','Acertou! Vou fingir que não fiquei feliz.'],
-  errado:['GRRR! Não é essa! Tenta de novo!','Ai, minha paciência de capivara... Tenta outra!','Errou! Mas eu deixo tentar de novo. Só hoje!','Hunf! Quase. Olha direito e tenta outra vez.'],
-  pronOk:['Hunf! Falou igualzinho a mim!','Perfeito! ...Não conta pra ninguém que eu elogiei.','Grrr... certinho! Como você consegue?','Isso! Até minha orelha gostou.'],
+  certo:['Hunf... acertou. Não se acostuma!','Tá bom, tá bom, você é esperto.','Grrr... certo de novo, {x}?!','Eu NÃO estou sorrindo. Foi você que acertou.','Acertou, {x}! Vou fingir que não fiquei feliz.'],
+  errado:['GRRR! Não é essa, {x}! Tenta de novo!','Ai, minha paciência de capivara... Tenta outra, {x}!','Errou, {x}! Mas eu deixo tentar de novo. Só hoje!','Hunf! Olha direito e tenta outra vez, {x}.','Essa não, {x}! Abre esse olho!'],
+  pronOk:['Hunf! Falou igualzinho a mim!','Perfeito! ...Não conta pra ninguém que eu elogiei.','Grrr... certinho! Como você consegue, {x}?','Isso! Até minha orelha gostou.','Falou certinho, {x}! Não fica se achando.'],
   pronProx:['Agora essa! Lê e fala comigo:','Próxima! Olha a palavra e fala alto:','Hunf, essa é mais difícil. Fala:'],
   fim3:['O QUÊ?! Três estrelas?! Hunf... parabéns. Eu disse baixinho, não espalha.'],
   fim2:['Duas estrelas. Nada mal... para um humano.'],
-  fim1:['Uma estrela. Hunf! Treina mais um pouco e volta aqui.'],
+  fim1:['Uma estrela, {x}! Hunf! Treina mais um pouco e volta aqui.'],
   pronFim3:['Você falou TUDO certinho?! Hunf... você é um campeão do inglês.'],
   pronFim2:['Falou quase tudo certo. Nada mal para um filhote!'],
-  pronFim1:['Hunf! Precisa treinar mais. Vamos de novo?']
+  pronFim1:['Hunf, {x}! Precisa treinar mais. Vamos de novo?']
 };
 const RODADAS = 8;
 const $ = s => document.querySelector(s);
@@ -210,7 +213,7 @@ const tema = () => TEMAS.find(t=>t.id===st.tema);
 
 /* ===== voz da Capi ===== */
 let filaPt = null, falaId = 0, ttsC = null, vozModo = 'crianca';
-function balao(html){ $('#balao').innerHTML = html; filaPt = $('#balao').textContent; }
+function balao(html){ $('#balao').innerHTML = html.replace(/\{x\}/g, () => sorteia(XINGOS)); filaPt = $('#balao').textContent; }
 function fala(tipo){ balao(sorteia(FALAS[tipo])); }
 function vozCapi(){
   try{ const vs=speechSynthesis.getVoices().filter(v=>/^pt/i.test(v.lang)); if(!vs.length) return null;
@@ -273,8 +276,8 @@ function escutaContexto(toque){
 function autoEscuta(){ if(maosLivres && micOk() && !ouvindo) escutaContexto(false); }
 function semVoz(){
   micEstado(false);
-  if(st.tela==='fala') return responde('Fala mais alto! Capivara tem orelha pequena! Toca no microfone e fala de novo.','furia');
-  if(porToque) responde('Hã? Não ouvi nada! Toca no microfone e fala mais alto.','furia');
+  if(st.tela==='fala') return responde('Fala mais alto, {x}! Capivara tem orelha pequena! Toca no microfone e fala de novo.','furia');
+  if(porToque) responde('Hã? Não ouvi nada, {x}! Toca no microfone e fala mais alto.','furia');
 }
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -338,8 +341,8 @@ function corrigeFala(alts){
     balao('Hunf, essa é difícil! Escuta mais uma vez e vamos pra próxima. Depois você treina de novo.'); humor('');
     desenha(); const i0=st.i; ouvir(it[0], ()=>{ if(st.tela==='fala' && st.i===i0) proximaFala(); }, true); return;
   }
-  if(r.nota===1){ humor(''); balao(`Quase! Eu ouvi "<b>${esc(r.ouviu)}</b>". ${dicaPara(it,r.palavra)} Escuta e fala de novo!`); }
-  else { humor('furia'); balao(`Hã?! Eu ouvi "<b>${esc(r.ouviu)}</b>". Lê comigo: <b>${it[3]}</b>. ${DICAS[it[0]]||''} Tenta de novo!`); }
+  if(r.nota===1){ humor(''); balao(`Quase, {x}! Eu ouvi "<b>${esc(r.ouviu)}</b>". ${dicaPara(it,r.palavra)} Escuta e fala de novo!`); }
+  else { humor('furia'); balao(`Hã?! Que língua é essa, {x}? Eu ouvi "<b>${esc(r.ouviu)}</b>". Lê comigo: <b>${it[3]}</b>. ${DICAS[it[0]]||''} Tenta de novo!`); }
   desenha(); ouvir(it[0], ()=>autoEscuta(), true);
 }
 function corrigeCartao(alts){
@@ -349,8 +352,8 @@ function corrigeCartao(alts){
   if(tem(norm(alts.join(' | ')),'next')){ if(!clica('[data-passo="1"]')) clica('[data-ir="desafio"]'); return; }
   const r=avalia(alts,it[0]);
   if(r.nota===2){ humor('ok'); balao(`Hunf! Falou certinho: <b>${it[0]}</b>! Não fica se achando.`); }
-  else if(r.nota===1){ humor(''); balao(`Quase! Eu ouvi "<b>${esc(r.ouviu)}</b>". ${dicaPara(it,r.palavra)}`); }
-  else { humor('furia'); balao(`Hã?! Eu ouvi "<b>${esc(r.ouviu)}</b>". Fala assim: <b>${it[3]}</b>.`); }
+  else if(r.nota===1){ humor(''); balao(`Quase, {x}! Eu ouvi "<b>${esc(r.ouviu)}</b>". ${dicaPara(it,r.palavra)}`); }
+  else { humor('furia'); balao(`Hã?! Eu ouvi "<b>${esc(r.ouviu)}</b>", {x}. Fala assim: <b>${it[3]}</b>.`); }
   ouvir(it[0], null, r.nota<2);
 }
 function proximaFala(){
@@ -395,10 +398,10 @@ function comando(alts){
   }
   if(tem(t,'oi','ola','hello','hi','e ai')) return responde('Hunf. Oi! Em inglês se fala <b>hello</b>. Agora fala o que você quer aprender!','ok','hello',()=>autoEscuta());
   if(tem(t,'nome','quem e voce','chama')) return responde('Eu sou a <b>Capi Brava</b>! A capivara mais brava do rio. Hunf!','');
-  if(tem(t,'brava','bravo','zangada','chata')) return responde('EU NÃO SOU BRAVA! ...Tá, sou só um pouquinho.','furia');
+  if(tem(t,'brava','bravo','zangada','chata')) return responde('EU NÃO SOU BRAVA, {x}! ...Tá, sou só um pouquinho.','furia');
   if(tem(t,'obrigado','obrigada','valeu','thank','thanks')) return responde('De nada. Em inglês: <b>you are welcome</b>. Hunf!','ok','you are welcome');
   if(tem(t,'tchau','bye','ate logo')) return responde('Tchau! Em inglês: <b>bye bye</b>. Volta logo... quer dizer, tanto faz!','ok','bye bye');
-  responde('Hã?! Não entendi! Fala assim: <b>quero aprender as cores</b>. Ou os animais, os números...','furia');
+  responde('Hã?! Não entendi nada, {x}! Fala assim: <b>quero aprender as cores</b>. Ou os animais, os números...','furia');
 }
 
 /* ===== telas ===== */
