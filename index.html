@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Capi Brava ensina inglês</title>
-<meta name="claude:search" content="Jogo infantil para aprender inglês com a Capi Brava, uma capivara rabugenta e engraçada. A criança escolhe um tema (animais, cores, números, comidas, corpo, natureza), vê e ouve as palavras em inglês e depois joga um desafio de escolher a figura certa para ganhar estrelas. A capivara fala em voz alta e, onde o microfone está disponível, responde a comandos de voz da criança. Visual de desenho animado, à beira do rio, com botões grandes.">
+<meta name="claude:search" content="Jogo infantil para aprender inglês com a Capi Brava, uma capivara rabugenta e engraçada. A criança escolhe um tema (animais, cores, números, comidas, corpo, natureza), vê e ouve as palavras em inglês e depois joga um desafio de escolher a figura certa para ganhar estrelas. A capivara fala em voz alta, entende pedidos de voz como "quero aprender as cores" e tem um treino de pronúncia em que mostra a palavra escrita, ouve a criança e corrige. Visual de desenho animado, à beira do rio, com botões grandes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -92,6 +92,16 @@ h2{margin:0;font-size:1.35rem;font-weight:800;text-wrap:balance}
 .voltar.mic{background:var(--manga);color:var(--tinta);box-shadow:0 4px 0 #c9740a;font-size:1.05rem;padding:10px 18px}
 .voltar.mic.on{background:var(--errado);color:#fff;box-shadow:0 4px 0 #9c2a2e}
 .ouvi{color:#fff;font-style:italic;text-align:right;min-height:1.3em;margin-top:-8px}
+.hint{font-size:1.15rem;color:var(--tinta)}
+.hint b{font-family:var(--display);font-size:1.35rem;color:var(--manga)}
+.btn.falar{flex:none;width:100%;font-size:1.35rem;padding:16px}
+.btn.falar.on{background:var(--errado);color:#fff;box-shadow:0 5px 0 #9c2a2e;animation:pulsa 1s infinite}
+@keyframes pulsa{50%{transform:scale(1.03)}}
+.resultado{border-radius:16px;padding:12px 14px;text-align:center;font-family:var(--display);font-weight:800;font-size:1.2rem}
+.resultado.r2{background:#e7f9ef;color:#1d7a48}
+.resultado.r1{background:#fff1dc;color:#9a5a00}
+.resultado.r0{background:#fdecec;color:#b3262b}
+.linha.mini .btn{font-size:1rem;padding:10px 8px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -128,55 +138,83 @@ h2{margin:0;font-size:1.35rem;font-weight:800;text-wrap:balance}
 </div>
 
 <script>
+/* [inglês, português, figura, como se fala (escrito do jeito brasileiro)] */
 const TEMAS = [
   {id:'animais', nome:'Animais', en:'Animals', fig:'🐶', itens:[
-    ['dog','cachorro','🐶'],['cat','gato','🐱'],['bird','pássaro','🐦'],['fish','peixe','🐟'],
-    ['horse','cavalo','🐴'],['cow','vaca','🐮'],['monkey','macaco','🐵'],['frog','sapo','🐸']]},
+    ['dog','cachorro','🐶','dóg'],['cat','gato','🐱','két'],['bird','pássaro','🐦','bârd'],['fish','peixe','🐟','fích'],
+    ['horse','cavalo','🐴','rórs'],['cow','vaca','🐮','cáu'],['monkey','macaco','🐵','mânqui'],['frog','sapo','🐸','fróg']]},
   {id:'cores', nome:'Cores', en:'Colors', fig:'🎨', itens:[
-    ['red','vermelho','#e5484d'],['blue','azul','#2f6fed'],['green','verde','#2fbf71'],['yellow','amarelo','#ffd23f'],
-    ['orange','laranja','#ff9f1c'],['purple','roxo','#8e4ec6'],['pink','rosa','#ff7eb6'],['black','preto','#1b1b1b']]},
+    ['red','vermelho','#e5484d','réd'],['blue','azul','#2f6fed','blú'],['green','verde','#2fbf71','griin'],['yellow','amarelo','#ffd23f','iélou'],
+    ['orange','laranja','#ff9f1c','órindj'],['purple','roxo','#8e4ec6','pârpou'],['pink','rosa','#ff7eb6','pínk'],['black','preto','#1b1b1b','blék']]},
   {id:'numeros', nome:'Números', en:'Numbers', fig:'1️⃣', itens:[
-    ['one','um','1'],['two','dois','2'],['three','três','3'],['four','quatro','4'],
-    ['five','cinco','5'],['six','seis','6'],['seven','sete','7'],['eight','oito','8']]},
+    ['one','um','1','uân'],['two','dois','2','tú'],['three','três','3','thrí'],['four','quatro','4','fór'],
+    ['five','cinco','5','fáiv'],['six','seis','6','síks'],['seven','sete','7','séven'],['eight','oito','8','êit']]},
   {id:'comidas', nome:'Comidas', en:'Food', fig:'🍎', itens:[
-    ['apple','maçã','🍎'],['banana','banana','🍌'],['bread','pão','🍞'],['milk','leite','🥛'],
-    ['egg','ovo','🥚'],['cheese','queijo','🧀'],['cake','bolo','🍰'],['water','água','💧']]},
+    ['apple','maçã','🍎','épou'],['banana','banana','🍌','banéna'],['bread','pão','🍞','bréd'],['milk','leite','🥛','míuk'],
+    ['egg','ovo','🥚','ég'],['cheese','queijo','🧀','tchíz'],['cake','bolo','🍰','kêik'],['water','água','💧','uóter']]},
   {id:'corpo', nome:'Corpo', en:'Body', fig:'✋', itens:[
-    ['eye','olho','👁️'],['ear','orelha','👂'],['nose','nariz','👃'],['mouth','boca','👄'],
-    ['hand','mão','✋'],['foot','pé','🦶'],['tooth','dente','🦷'],['leg','perna','🦵']]},
+    ['eye','olho','👁️','ái'],['ear','orelha','👂','íer'],['nose','nariz','👃','nôuz'],['mouth','boca','👄','máuth'],
+    ['hand','mão','✋','rénd'],['foot','pé','🦶','fút'],['tooth','dente','🦷','túth'],['leg','perna','🦵','lég']]},
   {id:'natureza', nome:'Natureza', en:'Nature', fig:'🌳', itens:[
-    ['sun','sol','☀️'],['moon','lua','🌙'],['star','estrela','⭐'],['tree','árvore','🌳'],
-    ['flower','flor','🌸'],['rain','chuva','🌧️'],['fire','fogo','🔥'],['cloud','nuvem','☁️']]}
+    ['sun','sol','☀️','sân'],['moon','lua','🌙','muun'],['star','estrela','⭐','stár'],['tree','árvore','🌳','trii'],
+    ['flower','flor','🌸','fláuer'],['rain','chuva','🌧️','rêin'],['fire','fogo','🔥','fáier'],['cloud','nuvem','☁️','cláud']]}
 ];
+/* palavras que soam igual (o reconhecedor de voz pode escrever qualquer uma delas) */
+const ACEITA = {one:['1','won'],two:['2','to','too'],three:['3'],four:['4','for','fore'],five:['5'],six:['6'],seven:['7'],eight:['8','ate'],
+  red:['read'],blue:['blew'],eye:['i','aye'],sun:['son'],flower:['flour'],nose:['knows'],rain:['reign','rein'],bread:['bred'],horse:['hoarse']};
+/* dicas para os erros mais comuns de quem fala português */
+const DICAS = {
+  three:'No "th", põe a pontinha da língua entre os dentes e sopra.', mouth:'No "th" do final, a língua vai entre os dentes.',
+  tooth:'No "th" do final, a língua vai entre os dentes.', horse:'O "h" do começo tem som de "rr", como em "rato".',
+  hand:'O "h" do começo tem som de "rr", como em "rato".', bird:'O "ir" é um som enroladinho, parecido com "âr".',
+  purple:'O "ur" é um som enroladinho, parecido com "âr".', milk:'O "l" do final soa quase como "u": míuk.',
+  yellow:'Começa com som de "i": iélou.', water:'Fala "uóter", com o "t" bem levinho.', apple:'O "a" é aberto, como "é": épou.',
+  cat:'O "a" é aberto, como "é": két.', black:'O "a" é aberto, como "é": blék.', orange:'O final é "dj": órindj.',
+  cheese:'Começa com "tch": tchíz.', eight:'Bem curtinho: êit.', green:'O "ee" é um "i" comprido: griin.',
+  tree:'O "ee" é um "i" comprido: trii.', moon:'O "oo" é um "u" comprido: muun.'
+};
+const SINON = {
+  animais:['animais','animal','bicho','bichos','bichinhos','animals'], cores:['cores','cor','colors','color'],
+  numeros:['numeros','numero','contar','numbers'], comidas:['comidas','comida','frutas','fruta','comer','food','lanche'],
+  corpo:['corpo','partes do corpo','body'], natureza:['natureza','nature','ceu','plantas']
+};
 const FALAS = {
   inicio:['Hunf! Eu sou a <b>Capi Brava</b>. Vou te ensinar inglês. Escolhe um tema logo!','Voltou? Hunf. Então escolhe um tema e não me enrola!','Eu estava tirando meu cochilo no rio... Tá bom, vamos estudar!'],
   aprender:['Presta atenção! Toca na figura pra ouvir. Eu não repito... tá, eu repito.','Olha, escuta e fala junto comigo. Bem alto!','Hunf. Essa palavra é fácil. Até filhote de capivara sabe.'],
   desafio:['Agora é o desafio! Qual figura é essa palavra?','Quero ver se você prestou atenção. Hunf!','Vai, escolhe. Eu estou de olho!'],
   certo:['Hunf... acertou. Não se acostuma!','Tá bom, tá bom, você é esperto.','Grrr... certo de novo?!','Eu NÃO estou sorrindo. Foi você que acertou.','Acertou! Vou fingir que não fiquei feliz.'],
   errado:['GRRR! Não é essa! Tenta de novo!','Ai, minha paciência de capivara... Tenta outra!','Errou! Mas eu deixo tentar de novo. Só hoje!','Hunf! Quase. Olha direito e tenta outra vez.'],
+  pronOk:['Hunf! Falou igualzinho a mim!','Perfeito! ...Não conta pra ninguém que eu elogiei.','Grrr... certinho! Como você consegue?','Isso! Até minha orelha gostou.'],
+  pronProx:['Agora essa! Lê e fala comigo:','Próxima! Olha a palavra e fala alto:','Hunf, essa é mais difícil. Fala:'],
   fim3:['O QUÊ?! Três estrelas?! Hunf... parabéns. Eu disse baixinho, não espalha.'],
   fim2:['Duas estrelas. Nada mal... para um humano.'],
-  fim1:['Uma estrela. Hunf! Treina mais um pouco e volta aqui.']
+  fim1:['Uma estrela. Hunf! Treina mais um pouco e volta aqui.'],
+  pronFim3:['Você falou TUDO certinho?! Hunf... você é um campeão do inglês.'],
+  pronFim2:['Falou quase tudo certo. Nada mal para um filhote!'],
+  pronFim1:['Hunf! Precisa treinar mais. Vamos de novo?']
 };
 const RODADAS = 8;
 const $ = s => document.querySelector(s);
 const sorteia = a => a[Math.floor(Math.random()*a.length)];
 const mistura = a => a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9|]+/g,' ').trim();
+const tem = (t,...ps) => ps.some(p => p && (' '+t.replace(/\|/g,' | ')+' ').includes(' '+p+' '));
 
 let recordes = {};
 try { recordes = JSON.parse(localStorage.getItem('capi-brava-estrelas') || '{}') || {}; } catch(e) {}
 const guarda = () => { try { localStorage.setItem('capi-brava-estrelas', JSON.stringify(recordes)); } catch(e) {} };
 
-let st = {tela:'inicio', tema:null, i:0, ordem:[], ops:[], erradas:[], acertou:false, pontos:0, primeira:true};
+let st = {tela:'inicio', tema:null, i:0, ordem:[], ops:[], erradas:[], acertou:false, pontos:0, primeira:true, tent:0, res:null};
+const tema = () => TEMAS.find(t=>t.id===st.tema);
 
-let filaPt = null;
-function balao(html){ $('#balao').innerHTML = html; filaPt = html.replace(/<[^>]+>/g,''); }
+/* ===== voz da Capi ===== */
+let filaPt = null, falaId = 0, ttsC = null, vozModo = 'crianca';
+function balao(html){ $('#balao').innerHTML = html; filaPt = $('#balao').textContent; }
 function fala(tipo){ balao(sorteia(FALAS[tipo])); }
-/* voz de desenho: procura uma voz feminina em português do aparelho e deixa bem aguda */
 function vozCapi(){
   try{ const vs=speechSynthesis.getVoices().filter(v=>/^pt/i.test(v.lang)); if(!vs.length) return null;
     const br=vs.filter(v=>/br/i.test(v.lang)); const lista=br.length?br:vs;
-    /* primeiro as vozes naturais (as mais realistas do aparelho), depois as femininas conhecidas */
     return lista.find(v=>/natural|neural|online|premium|enhanced|aprimorad/i.test(v.name) && /francisca|thalita|leticia|let[ií]cia|luciana|fernanda|maria/i.test(v.name))
       || lista.find(v=>/natural|neural|online|premium|enhanced|aprimorad/i.test(v.name))
       || lista.find(v=>/francisca|luciana|thalita|leticia|let[ií]cia|maria|fernanda|google/i.test(v.name)) || lista[0];
@@ -186,108 +224,232 @@ try{ speechSynthesis.getVoices(); }catch(e){}
 function voz(txt,lang,pitch,rate){ const u=new SpeechSynthesisUtterance(txt); u.lang=lang; u.pitch=pitch; u.rate=rate;
   if(lang==='pt-BR'){ const v=vozCapi(); if(v) u.voice=v; } return u; }
 function humor(h){ const c=$('#capi'); c.className='capi'; void c.offsetWidth; if(h) c.className='capi '+h; }
-function ouvir(txt){
-  /* primeiro a fala da Capi em português (voz natural do aparelho, sem distorção), depois a palavra em inglês */
+/* fala o balão (português) e depois a palavra em inglês; "depois" roda quando ela termina de falar */
+function ouvir(txt, depois, lento){
   const pt = (filaPt && vozModo!=='desligada') ? filaPt : null; filaPt = null;
-  if(!pt && !txt) return;
-  /* voz natural: a voz do Claude, quando a página tem; senão cai na voz do aparelho */
+  const meu = ++falaId; let feito = false;
+  const fim = () => { if(feito || meu!==falaId) return; feito = true; if(depois) setTimeout(()=>{ if(meu===falaId) depois(); }, 300); };
+  if(!pt && !txt){ fim(); return; }
   if(vozModo==='natural' && ttsC){
-    const linhas=[]; if(pt) linhas.push({text:pt,language:'pt-BR',rate:1.1}); if(txt) linhas.push({text:txt,language:'en',rate:.85});
+    const linhas=[]; if(pt) linhas.push({text:pt,language:'pt-BR',rate:1.1}); if(txt) linhas.push({text:txt,language:'en',rate:lento?.7:.85});
     try{ speechSynthesis.cancel(); }catch(e){}
-    try{ ttsC.speak(linhas).catch(()=>{}); return; }catch(e){}
+    try{ ttsC.speak(linhas).then(fim,()=>{}); return; }catch(e){}
   }
-  try{ const s=window.speechSynthesis; if(!s) return; s.cancel();
-    if(pt) s.speak(vozModo==='crianca' ? voz(pt,'pt-BR',1.45,1.12) : voz(pt,'pt-BR',1.1,1));
-    if(txt) s.speak(voz(txt,'en-US',1,.8));
-  }catch(e){}
+  try{ const s=window.speechSynthesis; if(!s){ fim(); return; } s.cancel();
+    const us=[]; if(pt) us.push(vozModo==='crianca' ? voz(pt,'pt-BR',1.45,1.12) : voz(pt,'pt-BR',1.1,1));
+    if(txt) us.push(voz(txt,'en-US',1,lento?.55:.8));
+    const u=us[us.length-1]; u.onend=fim; u.onerror=fim; us.forEach(x=>s.speak(x));
+    setTimeout(fim, 2500 + (pt?pt.length*110:0) + (txt?1800:0)); /* se o aparelho não avisar que terminou */
+  }catch(e){ fim(); }
 }
-function calaTudo(){ try{ speechSynthesis.cancel(); }catch(e){} try{ ttsC && ttsC.stop(); }catch(e){} }
+function calaTudo(){ falaId++; try{ speechSynthesis.cancel(); }catch(e){} try{ ttsC && ttsC.stop(); }catch(e){} }
+function responde(html,h,en,depois){ balao(html); humor(h||''); ouvir(en||null, depois); }
 
-/* ===== ouvir a criança: ela toca no microfone, fala, e a Capi responde ===== */
-let dic=null, nativo=null, ouvindo=false, ttsC=null, vozModo='crianca';
-const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9|]+/g,' ').trim();
-const tem = (t,...ps) => ps.some(p => p && (' '+t.replace(/\|/g,' | ')+' ').includes(' '+p+' '));
-function clica(sel){ const b=document.querySelector(sel); if(b && !b.disabled){ b.click(); return true; } return false; }
-function micEstado(on){ ouvindo=on; const m=$('#mic'); m.textContent = on ? 'Ouvindo... pode falar!' : 'Falar com a Capi'; m.classList.toggle('on',on); }
-function responde(html,h,en){ balao(html); humor(h||''); ouvir(en||null); }
-function comando(bruto){
-  const t=norm(bruto); if(!t) return;
-  const T=tema();
-  if(tem(t,'voltar','temas','inicio','outro tema','menu')){ ir('inicio'); if(filaPt) ouvir(null); return; }
-  if(st.tela!=='fim' && tem(t,'repete','repetir','de novo','fala de novo','again')){
-    filaPt=$('#balao').textContent; ouvir(st.tela==='aprender'?T.itens[st.i][0]:st.tela==='desafio'?T.itens[st.ordem[st.i]][0]:null); return; }
-  if(st.tela==='inicio'){
-    const a=TEMAS.find(x=>tem(t,norm(x.nome),norm(x.nome).replace(/s$/,''),norm(x.en)));
-    if(a && clica(`[data-tema="${a.id}"]`)) return;
-  } else if(st.tela==='tema'){
-    if(tem(t,'aprender','estudar','ensina','ensinar') && clica('[data-ir="aprender"]')) return;
-    if(tem(t,'desafio','jogar','jogo','brincar') && clica('[data-ir="desafio"]')) return;
-  } else if(st.tela==='aprender'){
-    const en=T.itens[st.i][0];
-    if(tem(t,en)) return responde(`Hunf! Falou certinho: <b>${en}</b>! Não fica se achando.`,'ok',en);
-    if(tem(t,'proxima','proximo','outra','next','passa') && (clica('[data-passo="1"]') || clica('[data-ir="desafio"]'))) return;
-    if(tem(t,'antes','anterior','back') && clica('[data-passo="-1"]')) return;
-    if(tem(t,'desafio','jogar') && clica('[data-ir="desafio"]')) return;
-  } else if(st.tela==='desafio'){
-    if(st.acertou){ if(tem(t,'proxima','proximo','outra','next','resultado','passa') && clica('[data-seguir]')) return; }
-    else { const k=st.ops.find(k=>tem(t,norm(T.itens[k][1]))); if(k!==undefined && clica(`[data-op="${k}"]`)) return; }
-  } else if(st.tela==='fim'){
-    if(tem(t,'de novo','jogar','again','desafio') && clica('[data-ir="desafio"]')) return;
+/* ===== ouvir a criança ===== */
+let dic=null, nativo=null, ouvindo=false, ouviuAlgo=false, aoOuvir=null, porToque=false, maosLivres=false, ultimoParcial=null;
+const micOk = () => !!(nativo || dic);
+function mostraMic(){ $('#mic').hidden = !micOk(); $('#ouvi').hidden = !micOk(); }
+function micEstado(on){
+  ouvindo=on; const m=$('#mic'); m.textContent = on ? 'Ouvindo... pode falar!' : 'Falar com a Capi'; m.classList.toggle('on',on);
+  const f=$('#falar'); if(f){ f.classList.toggle('on',on); f.textContent = on ? 'Ouvindo... fala agora!' : '🎤 Falar "'+tema().itens[st.i][0]+'"'; }
+}
+function entrega(alts){ const cb=aoOuvir; aoOuvir=null; if(cb) cb(alts); }
+function comecaEscuta(lang, cb, toque){
+  if(ouvindo) return;
+  porToque=!!toque; aoOuvir=cb; ouviuAlgo=false; ultimoParcial=null; calaTudo(); $('#ouvi').textContent='';
+  if(nativo){ nativo.lang=lang;
+    try{ nativo.start(); micEstado(true); }
+    catch(e){ aoOuvir=null; micEstado(false); if(!toque) balao('Toca no microfone para eu te ouvir!'); }
+    return; }
+  if(dic){ micEstado(true); dic.start().catch(err=>{ aoOuvir=null; micEstado(false); if(err && err.code==='not_granted'){ dic=null; mostraMic(); desenha(); } }); }
+}
+function paraEscuta(){ aoOuvir=null; try{ nativo ? nativo.abort() : dic && dic.stop(); }catch(e){} micEstado(false); }
+/* na tela de falar e nas cartas, ela ouve inglês; no resto, ouve comandos em português */
+function escutaContexto(toque){
+  if(st.tela==='fala') return comecaEscuta('en-US', corrigeFala, toque);
+  if(st.tela==='aprender') return comecaEscuta('en-US', corrigeCartao, toque);
+  comecaEscuta('pt-BR', comando, toque);
+}
+function autoEscuta(){ if(maosLivres && micOk() && !ouvindo) escutaContexto(false); }
+function semVoz(){
+  micEstado(false);
+  if(st.tela==='fala') return responde('Fala mais alto! Capivara tem orelha pequena! Toca no microfone e fala de novo.','furia');
+  if(porToque) responde('Hã? Não ouvi nada! Toca no microfone e fala mais alto.','furia');
+}
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if(window.claude?.use){
+  /* dentro do Claude: voz e ditado do próprio Claude (só para quem está logado) */
+  window.claude.use('tts').then(t=>{ ttsC=t; }).catch(()=>{});
+  window.claude.use('dictation').then(d=>{ if(!d) return; dic=d; mostraMic(); desenha();
+    d.onPartial(({text})=>{ $('#ouvi').textContent='Ouvi: '+text; ultimoParcial=[text]; });
+    d.onFinal(({text})=>{ $('#ouvi').textContent='Ouvi: '+text; if(ouviuAlgo) return; ouviuAlgo=true; Promise.resolve().then(()=>d.stop()).catch(()=>{}); entrega([text]); });
+    d.onState(({state})=>{ micEstado(state==='listening'); if(state!=='listening' && !ouviuAlgo && aoOuvir) entrega(ultimoParcial||[]); });
+  }).catch(()=>{});
+} else if(SR){
+  /* no site aberto: reconhecimento de voz do próprio navegador */
+  try{ nativo=new SR(); nativo.interimResults=true; nativo.maxAlternatives=5; nativo.continuous=false;
+    nativo.onresult=e=>{ const r=e.results[e.results.length-1]; const alts=Array.from(r).map(a=>a.transcript);
+      $('#ouvi').textContent='Ouvi: '+alts[0]; ultimoParcial=alts;
+      if(r.isFinal && !ouviuAlgo){ ouviuAlgo=true; try{ nativo.stop(); }catch(x){} entrega(alts); } };
+    nativo.onend=()=>{ micEstado(false); if(!ouviuAlgo && aoOuvir){ ouviuAlgo=true; entrega(ultimoParcial||[]); } };
+    nativo.onerror=e=>{
+      if(/not-allowed|service-not-allowed/.test(e.error)){ aoOuvir=null; micEstado(false);
+        if(porToque){ nativo=null; mostraMic(); desenha(); balao('Não consegui usar o microfone. Libera o microfone para este site nas configurações do navegador e recarrega a página.'); }
+        else balao('Toca no microfone para eu te ouvir!'); } };
+  }catch(e){ nativo=null; }
+}
+
+/* ===== conferir a pronúncia ===== */
+function lev(a,b){ const m=a.length,n=b.length; if(!m) return n; if(!n) return m; let p=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){ const c=[i]; for(let j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; } return p[n]; }
+const parecido = (a,b) => 1 - lev(a,b)/Math.max(a.length,b.length,1);
+/* nota 2 = falou certo, 1 = quase, 0 = longe */
+function avalia(alts, alvo){
+  const aceitos=[alvo, alvo+'s', ...(ACEITA[alvo]||[])];
+  let melhor={nota:0, ouviu:alts[0]||'', palavra:'', s:0};
+  for(const a of alts){
+    const n=norm(a), ws=n.split(' ').filter(Boolean);
+    if(ws.some(w=>aceitos.includes(w))) return {nota:2, ouviu:a, palavra:alvo};
+    for(const w of [...ws, n.replace(/ /g,'')]){ const s=parecido(w,alvo); if(s>melhor.s) melhor={nota:0, ouviu:a, palavra:w, s}; }
   }
-  if(tem(t,'oi','ola','hello','hi','e ai')) return responde('Hunf. Oi! Em inglês se fala <b>hello</b>. Agora anda, escolhe alguma coisa!','ok','hello');
+  if(melhor.s>=.85) melhor.nota=2; else if(melhor.s>=.5) melhor.nota=1;
+  return melhor;
+}
+function dicaPara(item, w){
+  const alvo=item[0]; w=w||'';
+  if(/[bdgkpt]$/.test(alvo) && w.length>alvo.length && w.startsWith(alvo.slice(0,-1)) && /(i|y|ie|ee)$/.test(w)) return `Não coloca "i" no final! Corta seco: <b>${item[3]}</b>.`;
+  return DICAS[alvo] || `Fala assim: <b>${item[3]}</b>.`;
+}
+function corrigeFala(alts){
+  if(st.tela!=='fala') return;
+  const it=tema().itens[st.i];
+  if(!alts.length) return semVoz();
+  if(tem(norm(alts.join(' | ')),'next','skip')) return proximaFala();
+  const r=avalia(alts,it[0]); st.res={nota:r.nota, ouviu:r.ouviu};
+  if(r.nota===2){
+    if(st.tent===0) st.pontos++;
+    fala('pronOk'); humor('ok'); desenha();
+    const i0=st.i; ouvir(it[0], ()=>setTimeout(()=>{ if(st.tela==='fala' && st.i===i0) proximaFala(); },600));
+    return;
+  }
+  st.tent++;
+  if(st.tent>=3){
+    balao('Hunf, essa é difícil! Escuta mais uma vez e vamos pra próxima. Depois você treina de novo.'); humor('');
+    desenha(); const i0=st.i; ouvir(it[0], ()=>{ if(st.tela==='fala' && st.i===i0) proximaFala(); }, true); return;
+  }
+  if(r.nota===1){ humor(''); balao(`Quase! Eu ouvi "<b>${esc(r.ouviu)}</b>". ${dicaPara(it,r.palavra)} Escuta e fala de novo!`); }
+  else { humor('furia'); balao(`Hã?! Eu ouvi "<b>${esc(r.ouviu)}</b>". Lê comigo: <b>${it[3]}</b>. ${DICAS[it[0]]||''} Tenta de novo!`); }
+  desenha(); ouvir(it[0], ()=>autoEscuta(), true);
+}
+function corrigeCartao(alts){
+  if(st.tela!=='aprender') return;
+  const it=tema().itens[st.i];
+  if(!alts.length) return semVoz();
+  if(tem(norm(alts.join(' | ')),'next')){ if(!clica('[data-passo="1"]')) clica('[data-ir="desafio"]'); return; }
+  const r=avalia(alts,it[0]);
+  if(r.nota===2){ humor('ok'); balao(`Hunf! Falou certinho: <b>${it[0]}</b>! Não fica se achando.`); }
+  else if(r.nota===1){ humor(''); balao(`Quase! Eu ouvi "<b>${esc(r.ouviu)}</b>". ${dicaPara(it,r.palavra)}`); }
+  else { humor('furia'); balao(`Hã?! Eu ouvi "<b>${esc(r.ouviu)}</b>". Fala assim: <b>${it[3]}</b>.`); }
+  ouvir(it[0], null, r.nota<2);
+}
+function proximaFala(){
+  if(st.tela!=='fala') return;
+  const t=tema(); st.i++; st.tent=0; st.res=null;
+  if(st.i>=t.itens.length){
+    st.tela='fimfala'; const n=notasFala(), k='fala-'+st.tema;
+    if(n>(recordes[k]||0)){ recordes[k]=n; guarda(); }
+    fala('pronFim'+n); humor(n===3?'ok':''); desenha(); ouvir(null); return;
+  }
+  fala('pronProx'); humor(''); desenha(); ouvir(t.itens[st.i][0], ()=>autoEscuta());
+}
+const notasFala = () => { const n=tema().itens.length; return st.pontos>=n?3:st.pontos>=n-3?2:1; };
+
+/* ===== comandos de voz em português ===== */
+function clica(sel){ const b=document.querySelector(sel); if(b && !b.disabled){ b.click(); return true; } return false; }
+function repetir(){
+  const T=tema(); filaPt=$('#balao').textContent;
+  ouvir(st.tela==='aprender'||st.tela==='fala' ? T.itens[st.i][0] : st.tela==='desafio' ? T.itens[st.ordem[st.i]][0] : null);
+}
+function comando(alts){
+  const t=norm(alts.join(' | ')); if(!t) return semVoz();
+  if(tem(t,'voltar','volta','temas','inicio','outro tema','menu')) return ir('inicio');
+  if(st.tela!=='fim' && st.tela!=='fimfala' && tem(t,'repete','repetir','de novo','fala de novo','again')) return repetir();
+  const querJogo=tem(t,'desafio','jogar','jogo','brincar','teste','prova');
+  const querVer=tem(t,'ver','mostrar','mostra','olhar','cartas','cartinhas');
+  const a=TEMAS.find(x=>tem(t,...SINON[x.id]));
+  if(a){ st.tema=a.id; return ir(querJogo?'desafio':querVer?'aprender':'fala'); }
+  if(st.tela==='desafio'){
+    const T=tema();
+    if(st.acertou){ if(tem(t,'proxima','proximo','outra','passa','resultado')){ clica('[data-seguir]'); return; } }
+    else { const k=st.ops.find(k=>tem(t,norm(T.itens[k][1]))); if(k!==undefined && clica(`[data-op="${k}"]`)) return; }
+  }
+  if((st.tela==='tema' || st.tela==='fimfala' || st.tela==='fim') && st.tema){
+    if(querJogo) return ir('desafio');
+    if(querVer) return ir('aprender');
+    if(tem(t,'aprender','treinar','falar','pronuncia','estudar','ensina','quero','sim')) return ir('fala');
+  }
+  if(tem(t,'aprender','ingles','estudar','treinar','ensina','ensinar','quero')){
+    st.tela==='inicio' || ir('inicio');
+    return responde('Hunf! Inglês de quê? <b>Animais, cores, números, comidas, corpo ou natureza?</b> Fala aí!','',null,()=>autoEscuta());
+  }
+  if(tem(t,'oi','ola','hello','hi','e ai')) return responde('Hunf. Oi! Em inglês se fala <b>hello</b>. Agora fala o que você quer aprender!','ok','hello',()=>autoEscuta());
   if(tem(t,'nome','quem e voce','chama')) return responde('Eu sou a <b>Capi Brava</b>! A capivara mais brava do rio. Hunf!','');
   if(tem(t,'brava','bravo','zangada','chata')) return responde('EU NÃO SOU BRAVA! ...Tá, sou só um pouquinho.','furia');
   if(tem(t,'obrigado','obrigada','valeu','thank','thanks')) return responde('De nada. Em inglês: <b>you are welcome</b>. Hunf!','ok','you are welcome');
   if(tem(t,'tchau','bye','ate logo')) return responde('Tchau! Em inglês: <b>bye bye</b>. Volta logo... quer dizer, tanto faz!','ok','bye bye');
-  responde('Hã?! Não entendi nada! Toca no microfone e fala de novo, mais alto!','furia');
+  responde('Hã?! Não entendi! Fala assim: <b>quero aprender as cores</b>. Ou os animais, os números...','furia');
 }
-function ligaMic(){ $('#mic').hidden=false; $('#ouvi').hidden=false; }
-if(window.claude?.use){
-  window.claude.use('tts').then(t=>{ ttsC=t; }).catch(()=>{});
-  window.claude.use('dictation').then(d=>{ if(!d) return; dic=d; ligaMic();
-    d.onPartial(({text})=>{ $('#ouvi').textContent='Ouvi: '+text; });
-    d.onFinal(({text})=>{ $('#ouvi').textContent='Ouvi: '+text; Promise.resolve().then(()=>d.stop()).catch(()=>{}).then(()=>comando(text)); });
-    d.onState(({state})=>micEstado(state==='listening'));
-  }).catch(()=>{});
-} else {
-  /* fora do Claude (arquivo aberto no Chrome): usa o reconhecimento de voz do próprio navegador */
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(SR){ try{ nativo=new SR(); nativo.interimResults=true; nativo.maxAlternatives=3;
-    nativo.onresult=e=>{ const r=e.results[e.results.length-1]; $('#ouvi').textContent='Ouvi: '+r[0].transcript;
-      if(r.isFinal){ const alts=Array.from(r).map(a=>a.transcript).join(' | '); try{ nativo.stop(); }catch(x){} comando(alts); } };
-    nativo.onend=()=>micEstado(false);
-    nativo.onerror=e=>{ micEstado(false); if(/not-allowed|service-not-allowed/.test(e.error)){ $('#mic').hidden=true; } };
-    ligaMic(); }catch(e){ nativo=null; } }
-}
-const tema = () => TEMAS.find(t=>t.id===st.tema);
+
+/* ===== telas ===== */
 function figura(t,item){
   if(t.id==='cores') return `<span class="cor" style="background:${item[2]}"></span>`;
   return item[2];
 }
 function estrelas(n){ return '★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>'; }
-
 function desenha(){
   const el=$('#tela');
   if(st.tela==='inicio'){
-    el.innerHTML=`<div class="painel"><h2>Escolha um tema</h2><div class="temas">${TEMAS.map(t=>`
+    el.innerHTML=`<div class="painel"><h2>Escolha um tema</h2>
+      ${micOk()?'<p class="dica" style="margin:0">Ou toque em <b>Falar com a Capi</b> e diga: "quero aprender as cores".</p>':''}
+      <div class="temas">${TEMAS.map(t=>`
       <button class="tema" data-tema="${t.id}"><span class="fig">${t.fig}</span>${t.nome}<small>${t.en}</small>
       <span class="estrelas" aria-label="${recordes[t.id]||0} de 3 estrelas">${estrelas(recordes[t.id]||0)}</span></button>`).join('')}</div></div>`;
   } else if(st.tela==='tema'){
     const t=tema();
     el.innerHTML=`<button class="voltar" data-ir="inicio">← Temas</button>
       <div class="painel"><h2>${t.fig} ${t.nome} <span class="pt">(${t.en})</span></h2>
-      <div class="linha"><button class="btn sec" data-ir="aprender">Aprender</button><button class="btn" data-ir="desafio">Desafio</button></div>
-      <p class="dica" style="margin:0">Primeiro aprenda as ${t.itens.length} palavras. Depois encare o desafio para ganhar estrelas.</p></div>`;
+      <button class="btn falar" data-ir="fala">🎤 Fala comigo</button>
+      <div class="linha"><button class="btn sec" data-ir="aprender">Ver as palavras</button><button class="btn sec" data-ir="desafio">Desafio</button></div>
+      <p class="dica" style="margin:0">No <b>Fala comigo</b> a Capi mostra a palavra, você fala e ela corrige. Fala comigo: ${estrelas(recordes['fala-'+t.id]||0)} · Desafio: ${estrelas(recordes[t.id]||0)}</p></div>`;
   } else if(st.tela==='aprender'){
     const t=tema(), it=t.itens[st.i];
     el.innerHTML=`<button class="voltar" data-ir="tema">← ${t.nome}</button>
       <div class="painel">
         <button class="cartao" data-ouvir="${it[0]}" aria-label="Ouvir ${it[0]}">
-          <span class="fig-grande">${figura(t,it)}</span><span class="word">${it[0]}</span><span class="pt">${it[1]}</span>
-          <span class="dica">Toque para ouvir</span></button>
+          <span class="fig-grande">${figura(t,it)}</span><span class="word">${it[0]}</span>
+          <span class="hint">Fala assim: <b>${it[3]}</b></span><span class="pt">${it[1]}</span>
+          <span class="dica">Toque para ouvir${micOk()?' · ou toque em Falar com a Capi e fale a palavra':''}</span></button>
         <div class="conta">${st.i+1} de ${t.itens.length}</div>
         <div class="linha"><button class="btn sec" data-passo="-1" ${st.i===0?'disabled style="opacity:.4"':''}>← Antes</button>
         ${st.i<t.itens.length-1?'<button class="btn" data-passo="1">Próxima →</button>':'<button class="btn" data-ir="desafio">Ir para o desafio</button>'}</div>
+      </div>`;
+  } else if(st.tela==='fala'){
+    const t=tema(), it=t.itens[st.i], r=st.res;
+    const res = r ? `<div class="resultado r${r.nota}">${r.nota===2?'Certinho!':r.nota===1?'Quase!':'Ops!'} Você falou: <b>${esc(r.ouviu||'...')}</b></div>` : '';
+    el.innerHTML=`<button class="voltar" data-ir="tema">← ${t.nome}</button>
+      <div class="painel">
+        <div class="barra" aria-hidden="true"><span style="width:${(st.i/t.itens.length)*100}%"></span></div>
+        <div class="cartao">
+          <span class="fig-grande">${figura(t,it)}</span><span class="word">${it[0]}</span>
+          <span class="hint">Fala assim: <b>${it[3]}</b></span><span class="pt">${it[1]}</span>
+        </div>
+        ${res}
+        ${micOk()
+          ? `<button class="btn falar${ouvindo?' on':''}" id="falar" data-mic="1">${ouvindo?'Ouvindo... fala agora!':'🎤 Falar "'+it[0]+'"'}</button>`
+          : `<p class="dica" style="margin:0;text-align:center">Neste aparelho eu não consigo te ouvir. Fala a palavra bem alto e toca em "Falei!".</p><button class="btn falar" data-falei="1">Falei!</button>`}
+        <div class="linha mini"><button class="btn sec" data-ouvir="${it[0]}">Ouvir</button><button class="btn sec" data-lento="${it[0]}">Bem devagar</button><button class="btn sec" data-pular="1">Pular</button></div>
+        <div class="conta">Palavra ${st.i+1} de ${t.itens.length}</div>
       </div>`;
   } else if(st.tela==='desafio'){
     const t=tema(), it=t.itens[st.ordem[st.i]];
@@ -304,46 +466,52 @@ function desenha(){
         ${st.acertou?`<button class="btn" data-seguir="1">${st.i<RODADAS-1?'Próxima →':'Ver resultado'}</button>`:`<div class="conta">Pergunta ${st.i+1} de ${RODADAS}</div>`}
       </div>`;
   } else if(st.tela==='fim'){
-    const t=tema(), n=notas();
+    const n=notas();
     el.innerHTML=`<div class="painel"><h2 style="text-align:center">Você acertou ${st.pontos} de ${RODADAS} de primeira</h2>
       <div class="fim-estrelas" aria-label="${n} de 3 estrelas">${estrelas(n)}</div>
       <div class="linha"><button class="btn sec" data-ir="desafio">Jogar de novo</button><button class="btn" data-ir="inicio">Outro tema</button></div></div>`;
+  } else if(st.tela==='fimfala'){
+    const t=tema(), n=notasFala();
+    el.innerHTML=`<div class="painel"><h2 style="text-align:center">Você falou ${st.pontos} de ${t.itens.length} certinho de primeira</h2>
+      <div class="fim-estrelas" aria-label="${n} de 3 estrelas">${estrelas(n)}</div>
+      <div class="linha"><button class="btn sec" data-ir="fala">Treinar de novo</button><button class="btn" data-ir="desafio">Ir para o desafio</button></div>
+      <button class="btn sec" data-ir="inicio">Outro tema</button></div>`;
   }
 }
 function notas(){ return st.pontos>=RODADAS?3:st.pontos>=RODADAS-2?2:1; }
-
 function novaPergunta(){
   const t=tema(), certa=st.ordem[st.i];
   const outras=mistura(t.itens.map((_,k)=>k).filter(k=>k!==certa)).slice(0,3);
   st.ops=mistura([certa,...outras]); st.erradas=[]; st.acertou=false; st.primeira=true;
 }
 function ir(tela){
-  if(tela==='inicio'){ st.tela='inicio'; st.tema=null; fala('inicio'); humor(''); }
-  else if(tela==='tema'){ st.tela='tema'; balao(`Tema <b>${tema().nome}</b>. Hunf! Quer aprender ou já quer o desafio?`); humor(''); }
-  else if(tela==='aprender'){ st.tela='aprender'; st.i=0; fala('aprender'); humor(''); }
-  else if(tela==='desafio'){ st.tela='desafio'; st.i=0; st.pontos=0; st.ordem=mistura(tema().itens.map((_,k)=>k)).slice(0,RODADAS); novaPergunta(); fala('desafio'); humor(''); }
-  desenha();
-  if(st.tela==='aprender') ouvir(tema().itens[st.i][0]);
-  if(st.tela==='desafio') ouvir(tema().itens[st.ordem[st.i]][0]);
+  calaTudo(); if(ouvindo) paraEscuta();
+  let palavra=null, depois=null;
+  if(tela==='inicio'){ st.tela='inicio'; st.tema=null; fala('inicio'); humor(''); depois=()=>autoEscuta(); }
+  else if(tela==='tema'){ st.tela='tema'; balao(`Tema <b>${tema().nome}</b>. Hunf! Quer treinar falando comigo, ver as palavras ou o desafio?`); humor(''); depois=()=>autoEscuta(); }
+  else if(tela==='aprender'){ st.tela='aprender'; st.i=0; fala('aprender'); humor(''); palavra=tema().itens[0][0]; }
+  else if(tela==='desafio'){ st.tela='desafio'; st.i=0; st.pontos=0; st.ordem=mistura(tema().itens.map((_,k)=>k)).slice(0,RODADAS); novaPergunta(); fala('desafio'); humor(''); palavra=tema().itens[st.ordem[0]][0]; }
+  else if(tela==='fala'){ st.tela='fala'; st.i=0; st.tent=0; st.pontos=0; st.res=null; if(micOk()) maosLivres=true;
+    balao(`Vamos treinar <b>${tema().nome}</b>! Eu falo, você repete. Olha como escreve e fala bem alto!`); humor(''); palavra=tema().itens[0][0]; depois=()=>autoEscuta(); }
+  desenha(); ouvir(palavra, depois);
 }
 
 document.addEventListener('click', e=>{
   const b=e.target.closest('button'); if(!b) return;
   const d=b.dataset;
-  if(d.mic){
-    if(ouvindo){ try{ dic ? dic.stop() : nativo.stop(); }catch(x){} return; }
-    calaTudo(); $('#ouvi').textContent='';
-    if(dic){ dic.start().catch(err=>{ if(err && err.code==='not_granted') $('#mic').hidden=true; }); }
-    else if(nativo){ nativo.lang = st.tela==='aprender' ? 'en-US' : 'pt-BR'; try{ nativo.start(); micEstado(true); }catch(x){} }
-    return; }
+  if(d.mic){ maosLivres=true; if(ouvindo){ try{ nativo ? nativo.stop() : dic.stop(); }catch(x){} return; } escutaContexto(true); return; }
+  if(ouvindo) paraEscuta();
   if(d.som){
     vozModo = vozModo==='crianca' ? 'natural' : vozModo==='natural' ? 'desligada' : 'crianca';
     b.textContent = {crianca:'Voz: criança brava', natural:'Voz: natural', desligada:'Voz: desligada'}[vozModo];
     calaTudo(); if(vozModo!=='desligada'){ filaPt='Hunf! Agora eu falo assim.'; ouvir(null); } return; }
-  if(d.repete){ filaPt=$('#balao').textContent; ouvir(null); return; }
+  if(d.repete){ repetir(); return; }
   if(d.tema){ st.tema=d.tema; ir('tema'); }
   else if(d.ir){ ir(d.ir); }
   else if(d.ouvir){ ouvir(d.ouvir); }
+  else if(d.lento){ ouvir(d.lento, null, true); }
+  else if(d.pular){ proximaFala(); }
+  else if(d.falei){ if(st.tent===0) st.pontos++; balao('Hunf! Vou confiar em você.'); humor('ok'); const i0=st.i; ouvir(null, ()=>{ if(st.tela==='fala' && st.i===i0) proximaFala(); }); }
   else if(d.passo){ st.i+=Number(d.passo); if(Math.random()<.4) fala('aprender'); desenha(); ouvir(tema().itens[st.i][0]); }
   else if(d.op!==undefined){
     const k=Number(d.op), certa=st.ordem[st.i];
@@ -363,9 +531,11 @@ function comeca(salvo){
   if(st.tela==='inicio') fala('inicio');
   else if(st.tela==='desafio') fala('desafio');
   else if(st.tela==='fim') fala('fim'+notas());
+  else if(st.tela==='fimfala') fala('pronFim'+notasFala());
+  else if(st.tela==='fala') balao('Hunf! Toca no microfone e fala a palavra.');
   else fala('aprender');
   filaPt = null; /* sem toque não há som: a primeira fala fica só no balão */
-  desenha();
+  mostraMic(); desenha();
 }
 window.claude?.hot?.snapshot(()=>st);
 window.claude?.hot?.ready ? window.claude.hot.ready(comeca) : comeca(window.claude?.hot?.data ?? {});
